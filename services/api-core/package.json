@@ -1,0 +1,12 @@
+{
+  "name": "@copiloto/api-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Auth, emprendimiento, productos, costos, memoria y administración.",
+  "dependencies": {
+    "@copiloto/backend-shared": "*",
+    "@copiloto/domain": "*",
+    "jose": "^5.10.0",
+    "zod": "^3.25.67"
+  }
+}

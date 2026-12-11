@@ -1,0 +1,279 @@
+# api-core: auth, emprendimiento, productos, costos, memoria y admin.
+# Local:  npm run dev (desde la raíz)  →  http://localhost:3001
+service: copiloto-api-core
+frameworkVersion: '3'
+
+plugins:
+  - serverless-esbuild
+  - serverless-offline
+
+provider:
+  name: aws
+  # Serverless 3.40 no tiene nodejs22.x en su esquema y avisa al iniciar; AWS sí lo acepta.
+  runtime: nodejs22.x
+  architecture: arm64
+  stage: ${opt:stage, 'local'}
+  region: ${opt:region, 'us-east-1'}
+  endpointType: regional
+  memorySize: 512
+  timeout: 15
+  logRetentionInDays: 14
+  versionFunctions: false
+  environment: ${file(../../config/serverless.environment.yml)}
+  apiGateway:
+    binaryMediaTypes:
+      - 'image/*'
+
+custom:
+  esbuild: ${file(../../config/serverless.esbuild.yml)}
+  serverless-offline:
+    httpPort: 3001
+    lambdaPort: 3101
+    websocketPort: 4001
+    host: 127.0.0.1
+    noPrependStageInUrl: true
+    reloadHandler: true
+
+functions:
+  health:
+    handler: src/lambda/http/health.handler
+    events:
+      - http: { path: health, method: get }
+
+  register:
+    handler: src/lambda/http/auth/register.handler
+    events:
+      - http: { path: auth/register, method: post }
+  login:
+    handler: src/lambda/http/auth/login.handler
+    events:
+      - http: { path: auth/login, method: post }
+  refresh:
+    handler: src/lambda/http/auth/refresh.handler
+    events:
+      - http: { path: auth/refresh, method: post }
+  logout:
+    handler: src/lambda/http/auth/logout.handler
+    events:
+      - http: { path: auth/logout, method: post }
+  forgotPassword:
+    handler: src/lambda/http/auth/forgotPassword.handler
+    events:
+      - http: { path: auth/forgot, method: post }
+  resetPassword:
+    handler: src/lambda/http/auth/resetPassword.handler
+    events:
+      - http: { path: auth/reset, method: post }
+  verifyEmail:
+    handler: src/lambda/http/auth/verifyEmail.handler
+    events:
+      - http: { path: auth/verify-email, method: post }
+  resendVerification:
+    handler: src/lambda/http/auth/resendVerification.handler
+    events:
+      - http: { path: auth/resend-verification, method: post }
+
+  googleStart:
+    handler: src/lambda/http/auth/google/googleStart.handler
+    events:
+      - http: { path: auth/google/start, method: get }
+  googleCallback:
+    handler: src/lambda/http/auth/google/googleCallback.handler
+    events:
+      - http: { path: auth/google/callback, method: get }
+  # Simulador local (responde 404 si GOOGLE_AUTH_MODE no es "mock").
+  googleMockConsent:
+    handler: src/lambda/http/auth/google/googleMock.consent
+    events:
+      - http: { path: auth/google/mock-consent, method: get }
+  googleMockAuthorize:
+    handler: src/lambda/http/auth/google/googleMock.authorize
+    events:
+      - http: { path: auth/google/mock-authorize, method: get }
+
+  me:
+    handler: src/lambda/http/me.handler
+    events:
+      - http: { path: me, method: get }
+
+  # --- S1: emprendimiento y memoria ---
+  businessGet:
+    handler: src/lambda/http/business/business.get
+    events:
+      - http: { path: business, method: get }
+  businessUpdate:
+    handler: src/lambda/http/business/business.update
+    events:
+      - http: { path: business, method: patch }
+  onboarding:
+    handler: src/lambda/http/business/business.onboarding
+    events:
+      - http: { path: onboarding, method: post }
+  memoryList:
+    handler: src/lambda/http/business/memory.list
+    events:
+      - http: { path: business/memory, method: get }
+  memoryCreate:
+    handler: src/lambda/http/business/memory.create
+    events:
+      - http: { path: business/memory, method: post }
+  memoryUpdate:
+    handler: src/lambda/http/business/memory.update
+    events:
+      - http: { path: 'business/memory/{id}', method: patch }
+  memoryDelete:
+    handler: src/lambda/http/business/memory.remove
+    events:
+      - http: { path: 'business/memory/{id}', method: delete }
+
+  # --- S2: productos, catálogo y precios ---
+  productList:
+    handler: src/lambda/http/catalog/products.list
+    events:
+      - http: { path: 'products', method: get }
+  productCreate:
+    handler: src/lambda/http/catalog/products.create
+    events:
+      - http: { path: 'products', method: post }
+  productGet:
+    handler: src/lambda/http/catalog/products.get
+    events:
+      - http: { path: 'products/{id}', method: get }
+  productUpdate:
+    handler: src/lambda/http/catalog/products.update
+    events:
+      - http: { path: 'products/{id}', method: put }
+  productDelete:
+    handler: src/lambda/http/catalog/products.remove
+    events:
+      - http: { path: 'products/{id}', method: delete }
+  productMaterials:
+    handler: src/lambda/http/catalog/products.setMaterials
+    events:
+      - http: { path: 'products/{id}/materials', method: put }
+  productImageUpload:
+    handler: src/lambda/http/catalog/products.uploadImage
+    events:
+      - http: { path: 'products/{id}/image', method: post }
+  productImageGet:
+    handler: src/lambda/http/catalog/products.getImage
+    events:
+      - http: { path: 'products/{id}/image', method: get }
+  productImageDelete:
+    handler: src/lambda/http/catalog/products.removeImage
+    events:
+      - http: { path: 'products/{id}/image', method: delete }
+  productPricingHistory:
+    handler: src/lambda/http/catalog/pricing.history
+    events:
+      - http: { path: 'products/{id}/pricing/history', method: get }
+  materialList:
+    handler: src/lambda/http/catalog/catalog.listMaterials
+    events:
+      - http: { path: 'materials', method: get }
+  materialCreate:
+    handler: src/lambda/http/catalog/catalog.createMaterial
+    events:
+      - http: { path: 'materials', method: post }
+  materialUpdate:
+    handler: src/lambda/http/catalog/catalog.updateMaterial
+    events:
+      - http: { path: 'materials/{id}', method: put }
+  materialDelete:
+    handler: src/lambda/http/catalog/catalog.removeMaterial
+    events:
+      - http: { path: 'materials/{id}', method: delete }
+  supplierList:
+    handler: src/lambda/http/catalog/catalog.listSuppliers
+    events:
+      - http: { path: 'suppliers', method: get }
+  supplierCreate:
+    handler: src/lambda/http/catalog/catalog.createSupplier
+    events:
+      - http: { path: 'suppliers', method: post }
+  supplierUpdate:
+    handler: src/lambda/http/catalog/catalog.updateSupplier
+    events:
+      - http: { path: 'suppliers/{id}', method: put }
+  supplierDelete:
+    handler: src/lambda/http/catalog/catalog.removeSupplier
+    events:
+      - http: { path: 'suppliers/{id}', method: delete }
+  categoryList:
+    handler: src/lambda/http/catalog/catalog.listCategories
+    events:
+      - http: { path: 'categories', method: get }
+  fixedCostList:
+    handler: src/lambda/http/catalog/catalog.listFixedCosts
+    events:
+      - http: { path: 'fixed-costs', method: get }
+  fixedCostReplace:
+    handler: src/lambda/http/catalog/catalog.replaceFixedCosts
+    events:
+      - http: { path: 'fixed-costs', method: put }
+  channelList:
+    handler: src/lambda/http/catalog/catalog.listChannels
+    events:
+      - http: { path: 'sales-channels', method: get }
+  channelReplace:
+    handler: src/lambda/http/catalog/catalog.replaceChannels
+    events:
+      - http: { path: 'sales-channels', method: put }
+  pricingCalculate:
+    handler: src/lambda/http/catalog/pricing.calculate
+    events:
+      - http: { path: 'pricing/calculate', method: post }
+  pricingPreview:
+    handler: src/lambda/http/catalog/pricing.preview
+    events:
+      - http: { path: 'pricing/preview', method: post }
+  pricingSimulate:
+    handler: src/lambda/http/catalog/pricing.simulate
+    events:
+      - http: { path: 'pricing/simulate', method: post }
+  pricingSave:
+    handler: src/lambda/http/catalog/pricing.save
+    events:
+      - http: { path: 'pricing/save', method: post }
+  home:
+    handler: src/lambda/http/catalog/pricing.home
+    events:
+      - http: { path: 'home', method: get }
+
+  # --- S6: administración (rol admin) ---
+  adminMetrics:
+    handler: src/lambda/http/admin/admin.metrics
+    events:
+      - http: { path: 'admin/metrics', method: get }
+  adminUsers:
+    handler: src/lambda/http/admin/admin.users
+    events:
+      - http: { path: 'admin/users', method: get }
+  adminBusinesses:
+    handler: src/lambda/http/admin/admin.businesses
+    events:
+      - http: { path: 'admin/businesses', method: get }
+  adminPlans:
+    handler: src/lambda/http/admin/admin.plans
+    events:
+      - http: { path: 'admin/plans', method: get }
+  adminPlanUpdate:
+    handler: src/lambda/http/admin/admin.updatePlan
+    events:
+      - http: { path: 'admin/plans/{code}', method: put }
+  adminPayments:
+    handler: src/lambda/http/admin/admin.payments
+    events:
+      - http: { path: 'admin/payments', method: get }
+  adminOutbox:
+    handler: src/lambda/http/admin/admin.outbox
+    events:
+      - http: { path: 'admin/outbox', method: get }
+  adminSettings:
+    handler: src/lambda/http/admin/admin.settings
+    events:
+      - http: { path: 'admin/settings', method: get }
+  adminSettingsUpdate:
+    handler: src/lambda/http/admin/admin.updateSettings
+    events:
+      - http: { path: 'admin/settings', method: put }

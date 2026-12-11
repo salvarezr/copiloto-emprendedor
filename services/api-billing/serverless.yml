@@ -1,0 +1,81 @@
+# api-billing: planes, checkout, webhooks, renovaciones (cron) y suscripciones.
+# Local: http://localhost:3003
+service: copiloto-api-billing
+frameworkVersion: '3'
+
+plugins:
+  - serverless-esbuild
+  - serverless-offline
+
+provider:
+  name: aws
+  # Serverless 3.40 no tiene nodejs22.x en su esquema y avisa al iniciar; AWS sí lo acepta.
+  runtime: nodejs22.x
+  architecture: arm64
+  stage: ${opt:stage, 'local'}
+  region: ${opt:region, 'us-east-1'}
+  endpointType: regional
+  memorySize: 512
+  timeout: 15
+  logRetentionInDays: 14
+  versionFunctions: false
+  environment: ${file(../../config/serverless.environment.yml)}
+
+custom:
+  esbuild: ${file(../../config/serverless.esbuild.yml)}
+  serverless-offline:
+    httpPort: 3003
+    lambdaPort: 3103
+    websocketPort: 4003
+    host: 127.0.0.1
+    noPrependStageInUrl: true
+    reloadHandler: true
+
+functions:
+  health:
+    handler: src/lambda/http/health.handler
+    events:
+      - http: { path: health, method: get }
+  listPlans:
+    handler: src/lambda/http/listPlans.handler
+    events:
+      - http: { path: plans, method: get }
+
+  # --- S5: suscripciones y pagos ---
+  subscriptionOverview:
+    handler: src/lambda/http/billing.overview
+    events:
+      - http: { path: 'subscription', method: get }
+  subscriptionChange:
+    handler: src/lambda/http/billing.change
+    events:
+      - http: { path: 'subscription/change', method: post }
+  subscriptionCancel:
+    handler: src/lambda/http/billing.cancel
+    events:
+      - http: { path: 'subscription/cancel', method: post }
+  subscriptionResume:
+    handler: src/lambda/http/billing.resume
+    events:
+      - http: { path: 'subscription/resume', method: post }
+  checkoutInfo:
+    handler: src/lambda/http/billing.checkoutInfo
+    events:
+      - http: { path: 'checkout/{token}', method: get }
+  mockGatewayComplete:
+    handler: src/lambda/http/billing.completeMock
+    events:
+      - http: { path: 'mock-gateway/complete', method: post }
+  webhook:
+    handler: src/lambda/http/billing.webhook
+    events:
+      - http: { path: 'webhooks/{provider}', method: post }
+  adminRunRenewals:
+    handler: src/lambda/http/billing.runRenewals
+    events:
+      - http: { path: 'admin/renewals/run', method: post }
+  # Renovaciones diarias 06:00 UTC (≈ 03:00 Chile). En local se corren desde el admin.
+  renewalsCron:
+    handler: src/lambda/http/billing.renewalsCron
+    events:
+      - schedule: cron(0 6 * * ? *)

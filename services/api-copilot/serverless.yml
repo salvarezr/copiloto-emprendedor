@@ -1,0 +1,133 @@
+# api-copilot: orquestador IA, conversaciones, memoria, contenido, mercado y uso de IA.
+# Local: http://localhost:3002
+service: copiloto-api-copilot
+frameworkVersion: '3'
+
+plugins:
+  - serverless-esbuild
+  - serverless-offline
+
+provider:
+  name: aws
+  # Serverless 3.40 no tiene nodejs22.x en su esquema y avisa al iniciar; AWS sí lo acepta.
+  runtime: nodejs22.x
+  architecture: arm64
+  stage: ${opt:stage, 'local'}
+  region: ${opt:region, 'us-east-1'}
+  endpointType: regional
+  memorySize: 512
+  timeout: 28
+  logRetentionInDays: 14
+  versionFunctions: false
+  environment: ${file(../../config/serverless.environment.yml)}
+
+custom:
+  esbuild: ${file(../../config/serverless.esbuild.yml)}
+  serverless-offline:
+    httpPort: 3002
+    lambdaPort: 3102
+    websocketPort: 4002
+    host: 127.0.0.1
+    noPrependStageInUrl: true
+    reloadHandler: true
+
+functions:
+  health:
+    handler: src/lambda/http/health.handler
+    events:
+      - http: { path: health, method: get }
+  ping:
+    handler: src/lambda/http/ping.handler
+    events:
+      - http: { path: ping, method: get }
+
+  # --- S3: copiloto ---
+  conversationList:
+    handler: src/lambda/http/copilot.listConversations
+    events:
+      - http: { path: 'conversations', method: get }
+  conversationCreate:
+    handler: src/lambda/http/copilot.createConversation
+    events:
+      - http: { path: 'conversations', method: post }
+  conversationGet:
+    handler: src/lambda/http/copilot.getConversation
+    events:
+      - http: { path: 'conversations/{id}', method: get }
+  conversationDelete:
+    handler: src/lambda/http/copilot.deleteConversation
+    events:
+      - http: { path: 'conversations/{id}', method: delete }
+  messageSend:
+    handler: src/lambda/http/copilot.sendMessage
+    events:
+      - http: { path: 'conversations/{id}/messages', method: post }
+  actionAccept:
+    handler: src/lambda/http/copilot.acceptAction
+    events:
+      - http: { path: 'actions/{id}/accept', method: post }
+  actionReject:
+    handler: src/lambda/http/copilot.rejectAction
+    events:
+      - http: { path: 'actions/{id}/reject', method: post }
+  usageMe:
+    handler: src/lambda/http/copilot.usage
+    events:
+      - http: { path: 'usage/me', method: get }
+  # --- S4: ideas, contenido y mercado ---
+  ideaList:
+    handler: src/lambda/http/copilot.listIdeas
+    events:
+      - http: { path: 'ideas', method: get }
+  ideaGenerate:
+    handler: src/lambda/http/copilot.generateIdeas
+    events:
+      - http: { path: 'ideas/generate', method: post }
+  ideaStatus:
+    handler: src/lambda/http/copilot.setIdeaStatus
+    events:
+      - http: { path: 'ideas/{id}', method: patch }
+  contentList:
+    handler: src/lambda/http/copilot.listContent
+    events:
+      - http: { path: 'content', method: get }
+  contentGenerate:
+    handler: src/lambda/http/copilot.generateContent
+    events:
+      - http: { path: 'content/generate', method: post }
+  contentDelete:
+    handler: src/lambda/http/copilot.deleteContent
+    events:
+      - http: { path: 'content/{id}', method: delete }
+  researchList:
+    handler: src/lambda/http/copilot.listResearch
+    events:
+      - http: { path: 'research', method: get }
+  researchCreate:
+    handler: src/lambda/http/copilot.createResearch
+    events:
+      - http: { path: 'research', method: post }
+  researchGet:
+    handler: src/lambda/http/copilot.getResearch
+    events:
+      - http: { path: 'research/{id}', method: get }
+  researchDelete:
+    handler: src/lambda/http/copilot.deleteResearch
+    events:
+      - http: { path: 'research/{id}', method: delete }
+  researchRefAdd:
+    handler: src/lambda/http/copilot.addRef
+    events:
+      - http: { path: 'research/{id}/refs', method: post }
+  researchRefUpdate:
+    handler: src/lambda/http/copilot.updateRef
+    events:
+      - http: { path: 'research/{id}/refs/{refId}', method: patch }
+  researchRefDelete:
+    handler: src/lambda/http/copilot.removeRef
+    events:
+      - http: { path: 'research/{id}/refs/{refId}', method: delete }
+  researchSearch:
+    handler: src/lambda/http/copilot.searchResearch
+    events:
+      - http: { path: 'research/{id}/search', method: post }

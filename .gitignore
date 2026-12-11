@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.esbuild/
+.serverless/
+.storage/
+*.log
+.DS_Store
+
+# Variables locales con secretos
+.env.local
+.env.*.local

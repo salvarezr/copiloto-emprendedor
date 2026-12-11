@@ -1,0 +1,33 @@
+{
+  "name": "copiloto-emprendedor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Copiloto de negocios para emprendedores y microemprendedores de Chile.",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "db:migrate": "tsx db/scripts/migrate.ts",
+    "db:seed": "tsx db/scripts/seed.ts",
+    "db:reset": "tsx db/scripts/migrate.ts --reset && tsx db/scripts/seed.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.149",
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.25.5",
+    "serverless": "3.40.0",
+    "serverless-esbuild": "^1.55.1",
+    "serverless-offline": "^13.9.0",
+    "tsx": "^4.20.3",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

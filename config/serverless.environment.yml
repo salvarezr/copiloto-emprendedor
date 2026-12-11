@@ -1,0 +1,24 @@
+# Variables de entorno comunes a todos los servicios.
+# En local vienen de .env.local (las carga scripts/dev.mjs).
+# En AWS (Fase 7) los secretos pasan a Secrets Manager.
+STAGE: ${sls:stage}
+APP_URL: ${env:APP_URL, 'http://localhost:5173'}
+DB_HOST: ${env:DB_HOST, '127.0.0.1'}
+DB_PORT: ${env:DB_PORT, '3306'}
+DB_USER: ${env:DB_USER, ''}
+DB_PASSWORD: ${env:DB_PASSWORD, ''}
+DB_NAME: ${env:DB_NAME, ''}
+JWT_SECRET: ${env:JWT_SECRET, ''}
+MAIL_PROVIDER: ${env:MAIL_PROVIDER, 'console'}
+AI_ENABLED: ${env:AI_ENABLED, 'true'}
+AI_PROVIDER: ${env:AI_PROVIDER, 'mock'}
+AI_MODEL_ECONOMICO: ${env:AI_MODEL_ECONOMICO, 'mock-economico'}
+AI_MODEL_AVANZADO: ${env:AI_MODEL_AVANZADO, 'mock-avanzado'}
+SEARCH_PROVIDER: ${env:SEARCH_PROVIDER, 'mock'}
+PAYMENT_PROVIDER: ${env:PAYMENT_PROVIDER, 'mock'}
+STORAGE_PROVIDER: ${env:STORAGE_PROVIDER, 'local'}
+NODE_OPTIONS: --enable-source-maps
+GOOGLE_AUTH_MODE: ${env:GOOGLE_AUTH_MODE, 'mock'}
+GOOGLE_CLIENT_ID: ${env:GOOGLE_CLIENT_ID, ''}
+GOOGLE_CLIENT_SECRET: ${env:GOOGLE_CLIENT_SECRET, ''}
+PAYMENT_WEBHOOK_SECRET: ${env:PAYMENT_WEBHOOK_SECRET, ''}

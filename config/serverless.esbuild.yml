@@ -1,0 +1,17 @@
+# Config de serverless-esbuild común a los servicios.
+bundle: true
+minify: false
+sourcemap: linked
+target: node22
+platform: node
+format: cjs
+exclude:
+  - '@aws-sdk/*'
+watch:
+  pattern:
+    - 'src/**/*.ts'
+    - '../../packages/backend-shared/src/**/*.ts'
+    - '../../packages/domain/src/**/*.ts'
+  ignore:
+    - '.esbuild/**'
+    - '.serverless/**'

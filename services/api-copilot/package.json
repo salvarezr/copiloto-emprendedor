@@ -1,0 +1,11 @@
+{
+  "name": "@copiloto/api-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Orquestador del copiloto, conversaciones, memoria, contenido, investigación de mercado y consumo de IA.",
+  "dependencies": {
+    "@copiloto/backend-shared": "*",
+    "@copiloto/domain": "*",
+    "zod": "^3.25.67"
+  }
+}

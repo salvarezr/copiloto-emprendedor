@@ -1,0 +1,12 @@
+{
+  "name": "@copiloto/domain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lógica de negocio y acceso a datos compartidos por los servicios (emprendimiento, memoria, productos, precios, planes). Solo backend.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@copiloto/backend-shared": "*",
+    "zod": "^3.25.67"
+  }
+}

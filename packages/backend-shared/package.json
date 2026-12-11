@@ -1,0 +1,13 @@
+{
+  "name": "@copiloto/backend-shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Código compartido SOLO por los servicios backend (BD, http, auth, correo, auditoría). El front nunca lo importa.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "jose": "^5.10.0",
+    "mysql2": "^3.14.1",
+    "zod": "^3.25.67"
+  }
+}
